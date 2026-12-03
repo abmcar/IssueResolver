@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Issue Next Steps" },
+  "description": { "message": "Suggest next steps for a GitHub issue: a summary, steps to take, and open questions. Add context to refine them." },
+  "action": { "message": "Issue Next Steps settings" }
+}

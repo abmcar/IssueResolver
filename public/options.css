@@ -1,0 +1,114 @@
+/* Primer tokens (GitHub light / dark) so the settings page looks like GitHub's own settings */
+:root {
+  color-scheme: light;
+  --fgColor-default: #1f2328;
+  --fgColor-muted: #59636e;
+  --fgColor-accent: #0969da;
+  --fgColor-danger: #d1242f;
+  --fgColor-success: #1a7f37;
+  --bgColor-default: #ffffff;
+  --bgColor-muted: #f6f8fa;
+  --bgColor-success-muted: #dafbe1;
+  --bgColor-danger-muted: #ffebe9;
+  --borderColor-default: #d1d9e0;
+  --borderColor-muted: #d1d9e0b3;
+  --borderColor-success-muted: #4ac26b66;
+  --borderColor-danger-muted: #ff818266;
+  --control-bgColor-rest: #f6f8fa;
+  --control-borderColor-rest: #d1d9e0;
+  --focus-outlineColor: #0969da;
+  --button-default-bgColor-rest: #f6f8fa;
+  --button-default-bgColor-hover: #eff2f5;
+  --button-default-borderColor-rest: #d1d9e0;
+  --button-default-fgColor-rest: #25292e;
+  --button-primary-bgColor-rest: #1f883d;
+  --button-primary-bgColor-hover: #1c8139;
+  --button-primary-borderColor-rest: #1f232826;
+  --fontStack-sansSerif: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fgColor-default: #f0f6fc;
+    --fgColor-muted: #9198a1;
+    --fgColor-accent: #4493f8;
+    --fgColor-danger: #f85149;
+    --fgColor-success: #3fb950;
+    --bgColor-default: #0d1117;
+    --bgColor-muted: #151b23;
+    --bgColor-success-muted: #2ea04326;
+    --bgColor-danger-muted: #f851491a;
+    --borderColor-default: #3d444d;
+    --borderColor-muted: #3d444db3;
+    --borderColor-success-muted: #2ea04366;
+    --borderColor-danger-muted: #f8514966;
+    --control-bgColor-rest: #151b23;
+    --control-borderColor-rest: #3d444d;
+    --focus-outlineColor: #1f6feb;
+    --button-default-bgColor-rest: #212830;
+    --button-default-bgColor-hover: #262c36;
+    --button-default-borderColor-rest: #3d444d;
+    --button-default-fgColor-rest: #f0f6fc;
+    --button-primary-bgColor-rest: #238636;
+    --button-primary-bgColor-hover: #29903b;
+    --button-primary-borderColor-rest: #ffffff1a;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 14px/1.5 var(--fontStack-sansSerif);
+  color: var(--fgColor-default);
+  background: var(--bgColor-default);
+}
+.container { max-width: 720px; margin: 0 auto; padding: 32px 24px 64px; }
+.page-header { padding-bottom: 16px; margin-bottom: 24px; border-bottom: 1px solid var(--borderColor-muted); }
+h1 { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.25; }
+.lead { margin: 8px 0 0; color: var(--fgColor-muted); }
+.box { margin-bottom: 24px; }
+.box-title { margin: 0 0 16px; padding-bottom: 8px; font-size: 20px; font-weight: 400; line-height: 1.25; border-bottom: 1px solid var(--borderColor-muted); }
+.form-group { margin-bottom: 16px; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+.optional { font-weight: 400; color: var(--fgColor-muted); }
+.note { margin: 4px 0 0; font-size: 12px; color: var(--fgColor-muted); }
+.form-control, .form-select {
+  width: 100%; max-width: 440px; height: 32px; padding: 5px 12px;
+  font: inherit; line-height: 20px; color: var(--fgColor-default);
+  background: var(--control-bgColor-rest);
+  border: 1px solid var(--control-borderColor-rest);
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 0 #1f23280a;
+}
+.form-select { width: auto; min-width: 200px; padding-right: 32px; }
+.form-control:focus, .form-select:focus {
+  background: var(--bgColor-default);
+  border-color: var(--focus-outlineColor);
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--focus-outlineColor);
+}
+.form-control[aria-invalid="true"] { border-color: var(--fgColor-danger); }
+.form-checkbox { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 16px; }
+.form-checkbox input { margin: 3px 0 0; }
+.form-checkbox label { margin-bottom: 0; }
+.actions { display: flex; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+  font: 500 14px/1 var(--fontStack-sansSerif);
+  color: var(--button-default-fgColor-rest);
+  background: var(--button-default-bgColor-rest);
+  border: 1px solid var(--button-default-borderColor-rest);
+  border-radius: 6px;
+  box-shadow: 0 1px 0 0 #1f23280a;
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--button-default-bgColor-hover); }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { color: #fff; background: var(--button-primary-bgColor-rest); border-color: var(--button-primary-borderColor-rest); }
+.btn-primary:hover:not(:disabled) { background: var(--button-primary-bgColor-hover); }
+.btn:focus-visible, .form-checkbox input:focus-visible { outline: 2px solid var(--focus-outlineColor); outline-offset: 2px; }
+.flash { max-width: 440px; margin-top: 16px; padding: 12px 16px; border: 1px solid; border-radius: 6px; }
+.flash[hidden] { display: none; }
+.flash-success { background: var(--bgColor-success-muted); border-color: var(--borderColor-success-muted); }
+.flash-error { background: var(--bgColor-danger-muted); border-color: var(--borderColor-danger-muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

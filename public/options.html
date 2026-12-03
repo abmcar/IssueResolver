@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Issue next steps settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1 id="title"></h1>
+      <p id="lead" class="lead"></p>
+    </header>
+
+    <form id="form" novalidate>
+      <section class="box">
+        <h2 class="box-title" data-i18n="options.language"></h2>
+        <div class="form-group">
+          <label for="language" class="sr-only" data-i18n="options.language"></label>
+          <select id="language" class="form-select"></select>
+          <p class="note" data-i18n="options.languageHint"></p>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2 class="box-title" data-i18n="options.model"></h2>
+        <div class="form-group">
+          <label for="baseUrl" data-i18n="options.baseUrl"></label>
+          <input id="baseUrl" class="form-control" type="url" autocomplete="off" spellcheck="false" required />
+          <p class="note" data-i18n="options.baseUrlHint"></p>
+        </div>
+        <div class="form-group">
+          <label for="apiKey" data-i18n="options.apiKey"></label>
+          <input id="apiKey" class="form-control" type="password" autocomplete="off" spellcheck="false" required />
+        </div>
+        <div class="form-group">
+          <label for="model" data-i18n="options.modelName"></label>
+          <input id="model" class="form-control" type="text" autocomplete="off" spellcheck="false" required data-i18n-placeholder="options.modelNamePlaceholder" />
+        </div>
+        <div class="form-checkbox">
+          <input id="jsonMode" type="checkbox" />
+          <div>
+            <label for="jsonMode" data-i18n="options.jsonMode"></label>
+            <p class="note" data-i18n="options.jsonModeHint"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="box">
+        <h2 class="box-title" data-i18n="options.github"></h2>
+        <div class="form-group">
+          <label for="githubToken"><span data-i18n="options.githubToken"></span> <span class="optional" data-i18n="options.githubTokenOptional"></span></label>
+          <input id="githubToken" class="form-control" type="password" autocomplete="off" spellcheck="false" />
+          <p class="note" data-i18n="options.githubTokenHint"></p>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" data-i18n="options.save"></button>
+        <button type="button" class="btn" id="test" data-i18n="options.test"></button>
+      </div>
+      <div id="flash" class="flash" role="status" hidden></div>
+    </form>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>
