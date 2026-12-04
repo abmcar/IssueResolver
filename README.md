@@ -2,87 +2,141 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A Chrome extension that suggests next steps for a GitHub issue, right on the issue page. It reads the issue's title and description and asks a model you choose (any OpenAI-compatible API) for:
+Issue Next Steps is a Chrome extension that suggests how to handle a GitHub issue. On any issue page, it uses a model you choose to summarize the issue, suggest steps to take, and list questions for the issue author. You can add context to refine the suggestions.
 
-- a short **summary**,
-- **suggested steps** to handle the issue,
-- **open questions** for the issue author.
+![The Next steps panel on a GitHub issue, showing what changed after context was added.](docs/screenshots/panel-en.png)
 
-Add a sentence of context, like "Only happens on Windows ARM", and the suggestions are updated in the same conversation. **What changed** explains the update, and each step is marked **New** or **Updated**, with removed steps listed.
+## About Issue Next Steps
 
+When you open an issue and click **Suggest next steps**, the extension reads the issue's title and description and sends them to a model service that supports the OpenAI Chat Completions API, such as OpenAI or DeepSeek. The **Next steps** panel then shows:
 
-![Suggest next steps button in the issue header](docs/screenshots/entry-button.png)
+* **Summary**: What happens, who is affected, and the likely cause.
+* **Suggested steps**: Concrete actions to take, in order.
+* **Open questions**: Information to ask the issue author for, if it would change the plan.
 
-![Next steps panel after adding context](docs/screenshots/panel-en.png)
+You can add context that the issue doesn't include, such as "Only happens on Windows ARM." The extension updates the suggestions in the same conversation. **What changed** explains the update, each step is labeled **New** or **Updated**, and steps that no longer apply are listed under **Removed**.
 
-## Install
+The extension reads the issue from the page, so it works in private repositories you can access. Collapsed sections, which issue templates often use for logs, are included. If the issue can't be read from the page, the extension uses the GitHub REST API instead.
 
-Download `issue-next-steps-<version>.zip` from the [latest release](https://github.com/abmcar/IssueResolver/releases/latest) and unzip it, or build it yourself:
+## Prerequisites
+
+* Google Chrome 116 or later, or another Chromium-based browser such as Microsoft Edge.
+* An API key for a model service that supports the OpenAI Chat Completions API.
+* Optionally, a personal access token with read access to issues. The token is only needed for issues in private repositories that the extension can't read from the page.
+
+## Installing Issue Next Steps
+
+1. Download `issue-next-steps-VERSION.zip` from the **Assets** section of the latest release, where `VERSION` is the release version, then unzip the file. For the latest release, see [Releases](https://github.com/abmcar/IssueResolver/releases/latest).
+1. In Chrome, go to `chrome://extensions`.
+1. In the upper-right corner of the page, turn on **Developer mode**.
+1. Click **Load unpacked**, then select the folder you unzipped.
+
+To install the extension from source instead, see [Building from source](#building-from-source).
+
+## Configuring a model
+
+1. In the Chrome toolbar, click the extensions icon, then click **Issue Next Steps**. The settings page opens.
+1. Under "Model", in the **Base URL** field, type the base URL of your model service, such as `https://api.openai.com/v1` or `https://api.deepseek.com/v1`.
+1. In the **API key** field, type your API key.
+1. In the **Model name** field, type the name of the model to use, such as `gpt-4o-mini` or `deepseek-chat`.
+1. Optionally, to analyze issues in private repositories that can't be read from the page, under "GitHub", type a personal access token in the **Personal access token** field.
+1. Click **Save**. When Chrome asks for permission to access the model service, click **Allow**.
+1. Optionally, to check your configuration, click **Test connection**.
+
+> [!NOTE]
+> The base URL must use HTTPS. For a model service running on your computer, you can use `http://localhost` or `http://127.0.0.1`.
+
+## Getting suggestions for an issue
+
+1. On GitHub, navigate to the issue.
+1. To the right of the issue title, click **Suggest next steps**.
+
+   ![The Suggest next steps button next to the New issue button in the issue header.](docs/screenshots/entry-button.png)
+
+1. In the **Next steps** panel, review the summary, suggested steps, and open questions.
+
+Suggestions are kept until you close the browser, so you can return to an issue without generating them again.
+
+## Refining suggestions with more context
+
+1. At the bottom of the **Next steps** panel, type the context in the text box. For example, "Only happens when the setting is enabled."
+1. Press <kbd>Enter</kbd>, or click **Update**.
+1. Under **What changed**, review how the context changed the suggestions.
+
+To discard the context you added and analyze the issue again, click **Start over**.
+
+## Changing the language
+
+The extension supports English and Simplified Chinese (简体中文), both for the interface and for generated suggestions.
+
+1. In the upper-right corner of the **Next steps** panel, click **More options** (**⋯**).
+1. Under "Language", click **English** or **简体中文**.
+
+You can also change the language on the settings page.
+
+![The settings page, with sections for language, model, and GitHub.](docs/screenshots/settings.png)
+
+## About data and privacy
+
+* Your API key is stored in this browser's extension storage, and is only sent to the model service you configure.
+* When you request suggestions, the issue's title and description are sent to that model service. The extension doesn't collect any other data.
+* Suggestions are stored in session storage, which Chrome clears when you close the browser. Incognito windows use separate storage.
+
+## Building from source
+
+To build the extension, you need Node.js 22.12 or later.
+
+1. Clone the repository and install its dependencies.
+
+   ```bash
+   git clone https://github.com/abmcar/IssueResolver.git
+   cd IssueResolver
+   npm install
+   ```
+
+1. Build the extension.
+
+   ```bash
+   npm run build
+   ```
+
+1. Load the `dist` folder as described in [Installing Issue Next Steps](#installing-issue-next-steps), starting at step 2.
+
+## Contributing
+
+### Running tests
+
+To run the unit tests and type checks, use these commands.
 
 ```bash
-npm install
-npm run build
-```
-
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and select the unzipped folder (or `dist/`).
-3. Click the extension's icon to open its settings, then fill in:
-   - **Base URL**, for example `https://api.openai.com/v1` or `https://api.deepseek.com/v1`
-   - **API key**
-   - **Model name**, for example `gpt-4o-mini` or `deepseek-chat`
-   - **Personal access token** (optional): only used when the issue can't be read from the page. Required for private repositories.
-4. Click **Save** and allow access to the model's host when Chrome asks. **Test connection** checks the setup.
-
-Works in Chrome 116 or later, and in other Chromium browsers such as Edge.
-
-## Use
-
-1. Open any issue and click **Suggest next steps** next to the issue's buttons.
-2. Read the summary, steps, and open questions.
-3. Add context in the box at the bottom and press <kbd>Enter</kbd>.
-4. Use **Start over** to discard added context and analyze the issue again.
-
-Suggestions are kept for the browser session, so they're still there when you come back to an issue. The interface and the generated suggestions are available in English and 简体中文: use the **⋯** menu in the panel, or the settings page.
-
-![Settings](docs/screenshots/settings.png)
-
-## Privacy
-
-- Your API key stays in this browser's extension storage and is only sent to the model service you configured.
-- The issue's title and description are sent to that model service when you ask for suggestions. Nothing else is collected.
-- Suggestions are stored in session storage, cleared when the browser closes. Incognito windows keep their own.
-
-## Develop
-
-```bash
-npm test             # unit tests (vitest)
+npm test
 npm run typecheck
-npm run watch        # rebuild on change, then reload the extension in chrome://extensions
-npm run package      # build and zip dist/ into issue-next-steps.zip
 ```
 
-`npm run smoke` runs the whole flow against a real model without a browser. Copy `.env.example` to `.env`, fill it in, then:
+To rebuild the extension whenever a file changes, run `npm run watch`, then reload the extension on `chrome://extensions`. To build a zip file for a release, run `npm run package`.
 
-```bash
-npm run smoke -- https://github.com/microsoft/vscode/issues/230000 "Only happens on 1.94; turning off notebook.diff.experimental fixes it"
-```
+### Testing with a real model
 
-It prints both rounds of suggestions and exits with a non-zero status if adding context changed nothing.
+The smoke test runs the whole flow against a real model, without a browser. It generates suggestions for an issue, adds one sentence of context, and exits with a non-zero status if the suggestions didn't change.
 
-### How it works
+1. Copy `.env.example` to `.env`, then fill in `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL`.
+1. Run the smoke test. In the following example, replace `ISSUE-URL` with the URL of an issue and `CONTEXT` with one sentence of context.
 
-| Path | What it does |
+   ```bash
+   npm run smoke -- ISSUE-URL "CONTEXT"
+   ```
+
+   To generate suggestions in Simplified Chinese, set `SMOKE_LANG=zh-CN`.
+
+### Project structure
+
+| Path | Contents |
 | --- | --- |
-| `src/content/` | Adds the button to the issue header (it floats at the bottom right if the header can't be found), reads the issue from the page, and renders the panel in a shadow root using GitHub's own Primer design tokens, so it follows your theme. |
-| `src/background.ts` | Service worker: checks settings and host permission, calls the model, and queues work per issue so reopening the panel or a second tab joins a running request. |
-| `src/core/` | Plain modules, testable in Node: URL parsing, prompts, response parsing, step diffing, the OpenAI-compatible client, the GitHub API fallback, and UI copy. |
-| `src/options/`, `public/` | Settings page, manifest, and locales. |
-
-- **Reading the issue**: from the page first, so private repositories work with your GitHub session. Collapsed `<details>` sections, where templates often put logs, are included. If the page can't be read, the GitHub REST API is used instead.
-- **Refining**: every update replays the issue, all earlier context, and earlier suggestions. Steps carry ids, and the model says which earlier step each new step continues, so **New**, **Updated**, and removed steps are worked out in code.
-- **Safety**: issue text can't open or close the prompt's delimiters, model output is rendered as text only, and the API key is used only by the service worker.
+| `src/content/` | The button in the issue header, reading the issue from the page, and the panel. The panel uses GitHub's Primer design tokens, so it matches your GitHub theme. |
+| `src/background.ts` | The service worker. It checks settings and permissions, calls the model service, and queues requests for each issue, so reopening the panel joins a request that's already running. |
+| `src/core/` | Modules that run in Node.js and are covered by unit tests: URL parsing, prompts, response parsing, step comparison, the model client, the GitHub API fallback, and interface text. |
+| `src/options/`, `public/` | The settings page, the extension manifest, and translations. |
 
 ## License
 
-[MIT](LICENSE). Icons are from [Primer Octicons](https://github.com/primer/octicons) (MIT).
-
+Issue Next Steps is available under the MIT license. Icons are from [Primer Octicons](https://github.com/primer/octicons), also available under the MIT license. For more information, see [LICENSE](LICENSE).

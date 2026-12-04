@@ -1,5 +1,11 @@
 {
-  "name": { "message": "Issue 处理建议" },
-  "description": { "message": "为 GitHub Issue 生成处理建议：问题摘要、建议步骤和待确认问题，并可补充背景后更新。" },
-  "action": { "message": "Issue 处理建议设置" }
+  "name": {
+    "message": "议题处理建议"
+  },
+  "description": {
+    "message": "为 GitHub 议题生成处理建议：摘要、建议步骤和待确认问题。补充背景信息即可完善建议。"
+  },
+  "action": {
+    "message": "议题处理建议设置"
+  }
 }
