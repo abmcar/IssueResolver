@@ -60,6 +60,18 @@ describe('buildMessages', () => {
     expect(msgs[5].content).toContain('"from"');
   });
 
+  it('repeats the output language, with a matching example, in every refine instruction', () => {
+    const zh = buildMessages(snapshot, [round(advice1)], 'zh-CN', '只在 ARM 上出现').at(-1)!.content;
+    expect(zh).toContain('Simplified Chinese');
+    expect(zh).toContain('已将排查范围缩小到 ARM 构建');
+    expect(zh).not.toContain('Narrowed the steps');
+    expect(zh).toContain('"补充的背景"');
+    expect(zh).not.toContain('"the added context"');
+    const en = buildMessages(snapshot, [round(advice1)], 'en', 'Only on ARM').at(-1)!.content;
+    expect(en).toContain('Narrowed the steps');
+    expect(en).toContain('in English');
+  });
+
   it('requires a first round before adding context', () => {
     expect(() => buildMessages(snapshot, [], 'en', 'x')).toThrow();
   });

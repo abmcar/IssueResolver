@@ -1,5 +1,7 @@
 # Issue Next Steps
 
+**English** | [简体中文](README.zh-CN.md)
+
 A Chrome extension that suggests next steps for a GitHub issue, right on the issue page. It reads the issue's title and description and asks a model you choose (any OpenAI-compatible API) for:
 
 - a short **summary**,
@@ -8,7 +10,6 @@ A Chrome extension that suggests next steps for a GitHub issue, right on the iss
 
 Add a sentence of context, like "Only happens on Windows ARM", and the suggestions are updated in the same conversation. **What changed** explains the update, and each step is marked **New** or **Updated**, with removed steps listed.
 
-[简体中文](#简体中文)
 
 ![Suggest next steps button in the issue header](docs/screenshots/entry-button.png)
 
@@ -85,28 +86,3 @@ It prints both rounds of suggestions and exits with a non-zero status if adding 
 
 [MIT](LICENSE). Icons are from [Primer Octicons](https://github.com/primer/octicons) (MIT).
 
----
-
-## 简体中文
-
-在 GitHub Issue 页面上直接生成处理建议。扩展读取 Issue 的标题和正文，交给你选择的模型（任何 OpenAI 兼容接口），给出**摘要**、**建议步骤**和**待确认问题**。补充一句背景（例如“只在 Windows ARM 上出现”）后，会在同一次对话中更新建议，用**本次调整**说明变化，并把步骤标记为**新增**或**已更新**，列出已移除的步骤。
-
-![补充背景后的处理建议面板](docs/screenshots/panel-zh-CN.png)
-
-### 安装
-
-从 [最新 Release](https://github.com/abmcar/IssueResolver/releases/latest) 下载 `issue-next-steps-<版本>.zip` 并解压，或自行构建（`npm install && npm run build`）。
-
-1. 打开 `chrome://extensions`，开启**开发者模式**。
-2. 点**加载已解压的扩展程序**，选择解压后的目录（或 `dist/`）。
-3. 点扩展图标打开设置，把**语言**切换为简体中文，并填写 Base URL、API Key 和模型名。GitHub Token 可选，私有仓库在页面读取失败时需要。
-4. 点**保存**，并在 Chrome 询问时允许访问模型服务的域名。可以点**测试连接**检查配置。
-
-### 使用
-
-1. 打开任意 Issue，点标题旁按钮区的**生成处理建议**。
-2. 查看摘要、建议步骤和待确认问题。
-3. 在面板底部补充背景，按 <kbd>Enter</kbd> 更新。
-4. **重新开始**会丢弃已补充的背景，重新分析。
-
-界面和生成的建议支持 English 和简体中文，可以在面板的 **⋯** 菜单或设置页切换。API Key 只保存在当前浏览器中，只发送给你配置的模型服务；建议保存在会话存储里，关闭浏览器后清空。

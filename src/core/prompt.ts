@@ -67,7 +67,15 @@ export function buildIssueMessage(snapshot: IssueSnapshot): string {
   ].join('\n');
 }
 
-function buildSupplementMessage(supplement: string, previousRound: number): string {
+/** Example for "changes", in the output language so the model doesn't copy the wrong language */
+const CONTEXT_TERM: Record<Lang, string> = { en: 'the added context', 'zh-CN': '补充的背景' };
+
+const CHANGES_EXAMPLE: Record<Lang, string> = {
+  en: 'Narrowed the steps to the ARM build, since x64 isn\'t affected.',
+  'zh-CN': '已将排查范围缩小到 ARM 构建，因为 x64 不受影响。',
+};
+
+function buildSupplementMessage(supplement: string, previousRound: number, lang: Lang): string {
   const ids = `${stepId(previousRound, 0)}, ${stepId(previousRound, 1)}, …`;
   return [
     '<supplement>',
@@ -78,7 +86,8 @@ function buildSupplementMessage(supplement: string, previousRound: number): stri
     `- Each step in your previous reply has an "id" (${ids}). For every step you return, set "from" to the id of the previous step it keeps or revises, or null if it's new. Don't return "id" yourself.`,
     '- Drop or rewrite steps that conflict with the new context or are no longer needed, and add steps it calls for.',
     '- Remove clarifications the new context answers.',
-    '- "changes" is required: one or two sentences telling the reader what the new context changed and why, starting with a verb, like "Narrowed the steps to the ARM build, since x64 isn\'t affected." Call it "the added context", never "supplement". If it changed nothing, say why.',
+    `- "changes" is required: one or two sentences telling the reader what the new context changed and why, like "${CHANGES_EXAMPLE[lang]}" Refer to the new information as "${CONTEXT_TERM[lang]}", never "supplement". If it changed nothing, say why.`,
+    `- ${OUTPUT_LANGUAGE[lang]} This includes "changes", even if earlier replies used another language.`,
   ].join('\n');
 }
 
@@ -111,9 +120,9 @@ export function buildMessages(
   if (rounds.length === 0) throw new Error('A first round is required before adding context');
 
   rounds.forEach((round, i) => {
-    if (i > 0) messages.push({ role: 'user', content: buildSupplementMessage(round.supplement ?? '', i - 1) });
+    if (i > 0) messages.push({ role: 'user', content: buildSupplementMessage(round.supplement ?? '', i - 1, lang) });
     messages.push({ role: 'assistant', content: replayAdvice(round.result, i) });
   });
-  messages.push({ role: 'user', content: buildSupplementMessage(newSupplement, rounds.length - 1) });
+  messages.push({ role: 'user', content: buildSupplementMessage(newSupplement, rounds.length - 1, lang) });
   return messages;
 }
