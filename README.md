@@ -4,11 +4,11 @@
 
 Issue Next Steps is a Chrome extension that suggests how to handle a GitHub issue. On any issue page, it uses a model you choose to summarize the issue, suggest steps to take, and list questions for the issue author. You can add context to refine the suggestions.
 
-![The Next steps panel on a GitHub issue, showing what changed after context was added.](docs/screenshots/panel-en.png)
+![The Next steps card in an issue's timeline, showing what changed after context was added.](docs/screenshots/card-en.png)
 
 ## About Issue Next Steps
 
-When you open an issue and click **Suggest next steps**, the extension reads the issue's title and description and sends them to a model service that supports the OpenAI Chat Completions API, such as OpenAI or DeepSeek. The **Next steps** panel then shows:
+When you open an issue and click **Suggest next steps**, the extension reads the issue's title and description and sends them to a model service that supports the OpenAI Chat Completions API, such as OpenAI or DeepSeek. A **Next steps** card then appears below the issue description, styled like a comment, and shows:
 
 * **Summary**: What happens, who is affected, and the likely cause.
 * **Suggested steps**: Concrete actions to take, in order.
@@ -53,13 +53,13 @@ To install the extension from source instead, see [Building from source](#buildi
 
    ![The Suggest next steps button next to the New issue button in the issue header.](docs/screenshots/entry-button.png)
 
-1. In the **Next steps** panel, review the summary, suggested steps, and open questions.
+1. In the **Next steps** card below the issue description, review the summary, suggested steps, and open questions.
 
-Suggestions are kept until you close the browser, so you can return to an issue without generating them again.
+Suggestions are kept until you close the browser. When you return to the issue, the card shows them again without generating new ones. To hide the card, click **More options** (**⋯**) in the card's header, then click **Hide suggestions**.
 
 ## Refining suggestions with more context
 
-1. At the bottom of the **Next steps** panel, type the context in the text box. For example, "Only happens when the setting is enabled."
+1. At the bottom of the **Next steps** card, type the context in the text box. For example, "Only happens when the setting is enabled."
 1. Press <kbd>Enter</kbd>, or click **Update**.
 1. Under **What changed**, review how the context changed the suggestions.
 
@@ -69,7 +69,7 @@ To discard the context you added and analyze the issue again, click **Start over
 
 The extension supports English and Simplified Chinese (简体中文), both for the interface and for generated suggestions.
 
-1. In the upper-right corner of the **Next steps** panel, click **More options** (**⋯**).
+1. In the header of the **Next steps** card, click **More options** (**⋯**).
 1. Under "Language", click **English** or **简体中文**.
 
 You can also change the language on the settings page.
@@ -132,8 +132,8 @@ The smoke test runs the whole flow against a real model, without a browser. It g
 
 | Path | Contents |
 | --- | --- |
-| `src/content/` | The button in the issue header, reading the issue from the page, and the panel. The panel uses GitHub's Primer design tokens, so it matches your GitHub theme. |
-| `src/background.ts` | The service worker. It checks settings and permissions, calls the model service, and queues requests for each issue, so reopening the panel joins a request that's already running. |
+| `src/content/` | The button in the issue header, reading the issue from the page, and the suggestions card in the issue timeline. The card uses GitHub's Primer design tokens, so it matches your GitHub theme. |
+| `src/background.ts` | The service worker. It checks settings and permissions, calls the model service, and queues requests for each issue, so a second tab on the same issue joins a request that's already running. |
 | `src/core/` | Modules that run in Node.js and are covered by unit tests: URL parsing, prompts, response parsing, step comparison, the model client, the GitHub API fallback, and interface text. |
 | `src/options/`, `public/` | The settings page, the extension manifest, and translations. |
 

@@ -4,9 +4,9 @@ import { MESSAGE_KEYS, t } from '../src/core/i18n';
 
 describe('t', () => {
   it('fills parameters and keeps unknown ones visible', () => {
-    expect(t('en', 'action.switchTo', { number: 7 })).toBe('Switch to #7');
-    expect(t('zh-CN', 'action.switchTo', { number: 7 })).toBe('切换到 #7');
-    expect(t('en', 'action.switchTo')).toBe('Switch to #{number}');
+    expect(t('en', 'options.testOk', { model: 'm' })).toBe('Connected to m.');
+    expect(t('zh-CN', 'options.testOk', { model: 'm' })).toBe('已连接到 m。');
+    expect(t('en', 'options.testOk')).toBe('Connected to {model}.');
   });
 
   it('uses the same placeholders in both languages for every message', () => {

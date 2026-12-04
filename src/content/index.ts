@@ -3,9 +3,9 @@ import { DEFAULT_LANG, LANG_STORAGE_KEY, normalizeLang, type Lang } from '../cor
 import { parseIssueUrl } from '../core/issueUrl';
 import { PORT_NAME, type PanelCall, type PanelResponse, type Ping, type RuntimeRequest } from '../core/protocol';
 import type { AnalysisSession, IssueRef, IssueSnapshot } from '../core/types';
+import { SuggestionCard, type View } from './card';
 import { EntryButton } from './entry';
 import { waitForIssue } from './extract';
-import { Panel, type View } from './panel';
 
 /** One request over its own Port. Pings keep the service worker alive while the model works. */
 function request(call: PanelCall): Promise<AnalysisSession | null> {
@@ -47,14 +47,14 @@ function request(call: PanelCall): Promise<AnalysisSession | null> {
 let lang: Lang = DEFAULT_LANG;
 let currentRef = parseIssueUrl(location.href);
 let view: View = { session: null, status: null };
-/** Bumped by every action; replies to older actions are ignored */
+/** Bumped by every action and navigation; replies to older ones are ignored */
 let seq = 0;
 /** Re-runs the last action that failed */
 let retry: (() => void) | null = null;
 
 function setView(next: View): void {
   view = next;
-  panel.render(view, currentRef);
+  card.render(view);
 }
 
 function fail(e: unknown, rerun: () => void): void {
@@ -70,15 +70,13 @@ async function readSnapshot(ref: IssueRef): Promise<IssueSnapshot | null> {
 }
 
 /**
- * Show suggestions for `ref`: a saved session if there is one (or the one being
- * generated), otherwise analyze. `startOver` discards the saved session.
- * `fallback` is issue content already read, used if the page can't be read now.
+ * Generate suggestions for the issue on this page, or show the saved ones.
+ * `startOver` discards the saved session; `fallback` is issue content already read.
  */
 async function analyze(ref: IssueRef, startOver: boolean, fallback: IssueSnapshot | null = null): Promise<void> {
   const my = ++seq;
   const keep = view.session;
-  panel.open();
-  entry.setPressed(true);
+  card.show();
   const rerun = () => void analyze(ref, startOver, fallback);
   try {
     if (!startOver) {
@@ -103,35 +101,54 @@ async function refine(text: string): Promise<void> {
   const session = view.session;
   if (!session) return;
   const my = ++seq;
-  const key = session.snapshot.key;
-  panel.takeDraft();
+  card.takeDraft();
   setView({ session, status: { kind: 'loading', message: 'status.refining' } });
   try {
-    const updated = await request({ type: 'refine', key, supplement: text });
+    const updated = await request({ type: 'refine', key: session.snapshot.key, supplement: text });
     if (my !== seq) return;
     setView({ session: updated, status: null });
   } catch (e) {
-    panel.restoreDraft(key, text);
-    if (my === seq) fail(e, () => void refine(text));
+    if (my !== seq) return;
+    card.restoreDraft(text);
+    fail(e, () => void refine(text));
   }
+}
+
+/** A new issue is on screen: reset the card and show saved suggestions, if any */
+async function enterIssue(ref: IssueRef): Promise<void> {
+  const my = ++seq;
+  retry = null;
+  card.hide();
+  card.clearDraft();
+  setView({ session: null, status: null });
+  entry.setVisible(true);
+  try {
+    const saved = await request({ type: 'load', key: ref.key });
+    if (my === seq && saved) {
+      setView({ session: saved, status: null });
+      card.show();
+    }
+  } catch {
+    // Nothing saved, or the extension was reloaded; the button still works
+  }
+}
+
+function leaveIssue(): void {
+  ++seq;
+  card.hide();
+  entry.setVisible(false);
 }
 
 function openSettings(): void {
   void chrome.runtime.sendMessage({ type: 'openOptions' } satisfies RuntimeRequest).catch(() => undefined);
 }
 
-const panel = new Panel({
-  onClose() {
-    panel.close();
-    entry.setPressed(false);
-  },
+const card = new SuggestionCard({
+  onHide: () => card.hide(),
   onRefine: (text) => void refine(text),
   onStartOver() {
     const s = view.session;
     if (s) void analyze(s.snapshot, true, s.snapshot);
-  },
-  onSwitchToCurrent() {
-    if (currentRef) void analyze(currentRef, false);
   },
   onRetry() {
     retry?.();
@@ -143,18 +160,18 @@ const panel = new Panel({
 });
 
 const entry = new EntryButton(() => {
-  if (panel.isOpen) {
-    panel.close();
-    entry.setPressed(false);
-  } else if (currentRef) {
-    void analyze(currentRef, false);
-  }
+  if (!currentRef) return;
+  const ref = currentRef;
+  card.show();
+  card.scrollIntoView();
+  if (view.status?.kind === 'loading') return;
+  if (view.session) card.focusComposer();
+  else void analyze(ref, false);
 }, lang);
-entry.setVisible(!!currentRef);
 
 function applyLang(next: Lang): void {
   lang = next;
-  panel.setLang(lang);
+  card.setLang(lang);
   entry.setLang(lang);
 }
 
@@ -162,6 +179,8 @@ void chrome.storage.local.get(LANG_STORAGE_KEY).then((v) => applyLang(normalizeL
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && LANG_STORAGE_KEY in changes) applyLang(normalizeLang(changes[LANG_STORAGE_KEY].newValue));
 });
+
+if (currentRef) void enterIssue(currentRef);
 
 /** GitHub navigates without reloading (Turbo, React Router). Content scripts can't see pushState, so watch the URL. */
 let lastHref = location.href;
@@ -171,8 +190,8 @@ function onLocationMaybeChanged(): void {
   const next = parseIssueUrl(location.href);
   if (next?.key === currentRef?.key) return;
   currentRef = next;
-  entry.setVisible(!!currentRef);
-  if (panel.isOpen) panel.render(view, currentRef);
+  if (currentRef) void enterIssue(currentRef);
+  else leaveIssue();
 }
 setInterval(() => {
   if (!document.hidden) onLocationMaybeChanged();

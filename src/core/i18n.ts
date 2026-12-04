@@ -19,16 +19,17 @@ export function normalizeLang(v: unknown): Lang {
 const en = {
   // Entry point and panel chrome
   'entry.button': 'Suggest next steps',
-  'panel.title': 'Next steps',
-  'panel.close': 'Close',
+  'card.title': 'Next steps',
+  'label.ai': 'AI',
+  'menu.hide': 'Hide suggestions',
   'panel.moreOptions': 'More options',
   'menu.language': 'Language',
   'menu.settings': 'Settings',
   'panel.disclaimer': 'AI-generated suggestions may be inaccurate.',
 
   // Analyzed issue
-  'issue.sourceDom': 'Read from this page',
-  'issue.sourceApi': 'Read via GitHub API',
+  'issue.sourceDom': 'Based on the issue title and description on this page.',
+  'issue.sourceApi': 'Based on the issue title and description from the GitHub API.',
 
   // Advice sections
   'section.summary': 'Summary',
@@ -47,15 +48,13 @@ const en = {
   'previous.show': 'Previous suggestions',
 
   // Footer
-  'context.placeholder': 'Add context, like “Only happens on Windows ARM”',
+  'context.placeholder': 'Add context to refine these suggestions, like “Only happens on Windows ARM”',
   'context.label': 'Add context to refine these suggestions',
   'action.update': 'Update',
   'action.startOver': 'Start over',
   'action.startOverHint': 'Discard added context and analyze the issue again',
   'action.openSettings': 'Open settings',
   'action.retry': 'Try again',
-  'action.switchTo': 'Switch to #{number}',
-  'hint.keys': 'Enter to update',
 
   // Progress
   'status.loading': 'Loading…',
@@ -63,9 +62,6 @@ const en = {
   'status.analyzing': 'Generating suggestions…',
   'status.fallbackApi': 'Couldn’t read this page. Getting the issue from the GitHub API…',
   'status.refining': 'Updating suggestions…',
-
-  // Stale notice
-  'stale.notice': 'These suggestions are for {ref}, not the issue you’re viewing.',
 
   // Errors
   'error.notConfigured': 'Add a model and API key in settings to get suggestions.',
@@ -119,15 +115,16 @@ export type MessageKey = keyof typeof en;
 
 const zhCN: Record<MessageKey, string> = {
   'entry.button': '生成处理建议',
-  'panel.title': '处理建议',
-  'panel.close': '关闭',
+  'card.title': '处理建议',
+  'label.ai': 'AI',
+  'menu.hide': '隐藏建议',
   'panel.moreOptions': '更多选项',
   'menu.language': '语言',
   'menu.settings': '设置',
   'panel.disclaimer': '建议由 AI 生成，可能不准确。',
 
-  'issue.sourceDom': '读取自当前页面',
-  'issue.sourceApi': '通过 GitHub API 读取',
+  'issue.sourceDom': '依据本页中议题的标题和正文生成。',
+  'issue.sourceApi': '依据通过 GitHub API 获取的议题标题和正文生成。',
 
   'section.summary': '摘要',
   'section.steps': '建议步骤',
@@ -144,23 +141,19 @@ const zhCN: Record<MessageKey, string> = {
   'changes.unexplained': '模型没有说明调整了什么。',
   'previous.show': '上一版建议',
 
-  'context.placeholder': '补充背景，例如“只在 Windows ARM 上出现”',
+  'context.placeholder': '补充背景以完善建议，例如“只在 Windows ARM 上出现”',
   'context.label': '补充背景以完善建议',
   'action.update': '更新',
   'action.startOver': '重新开始',
   'action.startOverHint': '丢弃已补充的背景，重新分析此议题',
   'action.openSettings': '打开设置',
   'action.retry': '重试',
-  'action.switchTo': '切换到 #{number}',
-  'hint.keys': '按 Enter 更新',
 
   'status.loading': '正在加载…',
   'status.reading': '正在读取议题…',
   'status.analyzing': '正在生成建议…',
   'status.fallbackApi': '无法从当前页面读取，正在通过 GitHub API 获取…',
   'status.refining': '正在更新建议…',
-
-  'stale.notice': '这些建议针对的是 {ref}，不是当前查看的议题。',
 
   'error.notConfigured': '请先在设置中填写模型和 API Key。',
   'error.permission': '请在设置中允许访问 {host}。',
